@@ -1,0 +1,27 @@
+---
+- name: Find Latest Cisco IOS/IOS-XE Error and Update MOTD
+  hosts: cisco_switches
+  gather_facts: false
+  connection: network_cli
+
+  tasks:
+    - name: Fetch recent error logs
+      cisco.ios.ios_command:
+        commands:
+          - show logging | include %
+      register: log_output
+
+    - name: Parse and set the latest error message
+      ansible.builtin.set_fact:
+        latest_error: "{{ (log_output.stdout[0].splitlines() | select('search', '(?i)-[0-4]-') | list | last) | default('No recent critical errors found.', true) }}"
+
+    - name: Update Switch Message of the Day (MOTD) banner
+      cisco.ios.ios_banner:
+        banner: motd
+        text: |
+          =======================================================
+          WARNING: SYSTEM STATUS NOTICE
+          Latest Logged Error:
+          {{ latest_error }}
+          =======================================================
+        state: present
