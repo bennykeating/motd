@@ -1,6 +1,6 @@
 ---
 - name: Find Latest Cisco IOS/IOS-XE Error and Update MOTD
-  hosts: cisco_switches
+  hosts: cisco
   gather_facts: false
   connection: network_cli
 
